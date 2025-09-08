@@ -1,119 +1,113 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { db, auth } from '../Backend/firebaseConfig'; // Firebase imports
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore'; // Firestore imports
-import Toast from 'react-native-toast-message';
+import React, { useState } from 'react'; 
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, FlatList } from 'react-native'; 
+import { useNavigation } from "@react-navigation/native"; 
+import Icon from "react-native-vector-icons/MaterialCommunityIcons"; 
+import { db, auth } from '../Backend/firebaseConfig'; 
+import { collection, addDoc, Timestamp } from 'firebase/firestore'; 
 
-export default function CheckoutScreen() {
-  const navigation = useNavigation();
-  const [placingOrder, setPlacingOrder] = useState(false);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('bankTransfer');
-  
-  const [cartItems, setCartItems] = useState([
-    { 
-      id: 'IrregProduct2', 
-      name: 'LED Mirror with Aluminum Frame', 
-      size: "60.2\" x 51.2\"", 
-      price: 1499, 
-      quantity: 1, 
-      imageUrl: "https://res.cloudinary.com/dqwthfhya/image/upload/v1756954465/irreg2_qbhx1w.png" 
-    },
-  ]);
+export default function CheckoutScreen() { 
+    const navigation = useNavigation(); 
+    const [cartItems, setCartItems] = useState([ 
+        { 
+            id: '1', 
+            name: 'Floor Standing Mirror', 
+            size: "60.2\" x 51.2\"", 
+            price: 2000, 
+            quantity: 1, 
+            image: require('../assets/mirror4.png') 
+        }, 
+    ]); 
 
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryFee = 0;
-  const total = subtotal + deliveryFee;
+    const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0); 
+    const deliveryFee = 0; 
+    const total = subtotal + deliveryFee;
 
-  const handleProceedToPlaceOrder = async () => {
-    setPlacingOrder(true);
-    const user = auth.currentUser;
+    const handlePlaceOrder = async () => {
+        const user = auth.currentUser;
+        const userId = user ? user.uid : null;
 
-    if (!user) {
-      Toast.show({
-        type: 'error',
-        text1: 'Authentication Error',
-        text2: 'Please sign in to place an order.',
-      });
-      setPlacingOrder(false);
-      return;
-    }
+        if (!userId) {
+            console.log("User is not authenticated");
+            return;
+        }
 
-    const orderData = {
-      userId: user.uid, // User ID of the logged-in user
-      items: cartItems.map(item => ({
-        addedAt: serverTimestamp(),
-        id: item.id,
-        imageUrl: item.imageUrl,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        status: 'pending', // The order status
-        total: item.price * item.quantity,
-      })),
-      total: total,
-      address: '123 Tonying Street, Mactan Proper, Lapu-Lapu City', // Example address
-      paymentMethod: selectedPaymentMethod,
-      status: 'Pending',
-      createdAt: serverTimestamp(),
+        try {
+            const orderData = {
+                userId: userId,  
+                items: cartItems, 
+                total: total,
+                status: 'Pending', 
+                createdAt: Timestamp.fromDate(new Date()),
+            };
+            
+            const docRef = await addDoc(collection(db, 'orders'), orderData);
+            console.log("Order placed with ID: ", docRef.id);
+
+            navigation.navigate('OrderConfirmationScreen');
+        } catch (e) {
+            console.error("Error adding document: ", e);
+        }
     };
 
-    try {
-      // Add the order to Firestore
-      const docRef = await addDoc(collection(db, 'orders'), orderData);
-      Toast.show({
-        type: 'success',
-        text1: 'Order Placed!',
-        text2: 'Redirecting to order confirmation...',
-      });
-      navigation.navigate('OrderConfirmationScreen', { orderId: docRef.id }); // Navigate to OrderConfirmationScreen with the order ID
-    } catch (error) {
-      console.error('Error placing order:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Order Failed',
-        text2: 'Could not place your order. Please try again.',
-      });
-    } finally {
-      setPlacingOrder(false);
-    }
-  };
-
-  return (
-    <View style={styles.container}>
-      <FlatList 
-        data={cartItems}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.itemContainer}>
-            <Text>{item.name} x{item.quantity}</Text>
-            <Text>₱ {Number(item.price).toLocaleString()}</Text>
-          </View>
-        )}
-        scrollEnabled={false}
-      />
-
-      <Text style={styles.total}>Total: ₱ {total.toLocaleString()}</Text>
-
-      <TouchableOpacity
-        style={styles.placeOrderButton}
-        onPress={handleProceedToPlaceOrder}
-        disabled={placingOrder}
-      >
-        {placingOrder ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.placeOrderButtonText}>Proceed to Place Order</Text>
-        )}
-      </TouchableOpacity>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF7EC', padding: 20 },
-  itemContainer: { padding: 10, backgroundColor: '#fff', marginBottom: 10, borderRadius: 10 },
-  total: { fontSize: 20, fontWeight: 'bold', marginTop: 20 },
-  placeOrderButton: { backgroundColor: '#A68B69', padding: 15, borderRadius: 10, marginTop: 30 },
-  placeOrderButtonText: { fontSize: 16, color: '#fff', textAlign: 'center' },
-});
+    return ( 
+        <View style={styles.container}> 
+            <View style={styles.header}> 
+                <TouchableOpacity onPress={() => navigation.goBack()}> 
+                    <Icon name="chevron-left" size={28} color="#000" /> 
+                </TouchableOpacity> 
+                <Text style={styles.headerTitle}>Check out</Text> 
+                <View style={{ width: 28 }} /> 
+            </View> 
+            <ScrollView style={styles.content}> 
+                <FlatList 
+                    data={cartItems} 
+                    keyExtractor={item => item.id} 
+                    renderItem={({ item }) => (
+                        <View style={styles.checkoutItemContainer}>
+                            <Image source={item.image} style={styles.checkoutItemImage} />
+                            <View style={styles.checkoutItemDetails}>
+                                <Text style={styles.checkoutItemName}>{item.name}</Text>
+                                <Text style={styles.checkoutItemSize}>Size: {item.size}</Text>
+                                <Text style={styles.checkoutItemPrice}>₱ {item.price.toLocaleString()}</Text>
+                            </View>
+                            <Text style={styles.checkoutItemQuantity}>x{item.quantity}</Text>
+                        </View>
+                    )}
+                    scrollEnabled={false} 
+                /> 
+                <View style={styles.sectionContainer}> 
+                    <Text style={styles.sectionTitle}>Order Summary</Text> 
+                    <View style={styles.summaryRow}> 
+                        <Text style={styles.summaryLabel}>Subtotal:</Text> 
+                        <Text style={styles.summaryValue}>₱ {subtotal.toLocaleString()}</Text> 
+                    </View> 
+                    <View style={styles.summaryRow}> 
+                        <Text style={styles.summaryLabel}>Delivery Fee:</Text> 
+                        <Text style={styles.summaryValue}>Free</Text> 
+                    </View> 
+                    <View style={styles.summaryRow}> 
+                        <Text style={styles.summaryLabel}>Total:</Text> 
+                        <Text style={styles.summaryValue}>₱ {total.toLocaleString()}</Text> 
+                    </View> 
+                </View> 
+                <View style={styles.sectionContainer}> 
+                    <Text style={styles.sectionTitle}>Payment Method</Text> 
+                    <View style={styles.paymentMethodOption}> 
+                        <TouchableOpacity style={styles.radioButton} onPress={() => setSelectedPaymentMethod('bankTransfer')} > 
+                            {selectedPaymentMethod === 'bankTransfer' && <View style={styles.radioButtonInner} />} 
+                        </TouchableOpacity> 
+                        <View style={styles.paymentDetails}> 
+                            <Text style={styles.paymentLabel}>Bank Transfer</Text> 
+                            <Text style={styles.paymentInfo}>50% down payment is required upon placing the order</Text> 
+                        </View> 
+                    </View> 
+                </View> 
+            </ScrollView> 
+            <View style={styles.bottomBar}> 
+                <TouchableOpacity style={styles.placeOrderButton} onPress={handlePlaceOrder}> 
+                    <Text style={styles.placeOrderButtonText}>Place Order</Text> 
+                </TouchableOpacity> 
+            </View> 
+        </View> 
+    ); 
+} 
