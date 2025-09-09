@@ -18,7 +18,7 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import Toast from "react-native-toast-message";
 
 // Firebase
-import {
+import {    
   collection,
   getDocs,
   doc,
@@ -31,9 +31,6 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "../Backend/firebaseConfig";
 
-// Bottom Nav
-import BottomNavigationBar from "../components/BottomNavigationBar";
-
 // Fonts
 import {
   useFonts as useLeagueSpartan,
@@ -44,6 +41,7 @@ import {
   Montserrat_400Regular,
   Montserrat_600SemiBold,
 } from "@expo-google-fonts/montserrat";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width } = Dimensions.get("window");
 
@@ -290,8 +288,9 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <ScrollView>
+    <SafeAreaView style={styles.container}>
+      <View style={{ flex: 1 }}>
+      <ScrollView >
         {/* HEADER */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Mirrora Philippines</Text>
@@ -468,10 +467,9 @@ export default function HomeScreen() {
         onClose={() => setDropdownVisible(false)}
         onSelectCategory={setSelectedCategory}
       />
-
+      </View>
       {/* Bottom Nav */}
-      <BottomNavigationBar navigation={navigation} />
-    </View>
+    </SafeAreaView>
   );
 }
 

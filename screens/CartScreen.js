@@ -141,13 +141,14 @@ export default function CartScreen() {
     try {
       // create order under orders/{uid}/orders/{orderId}
       const ordersCollection = collection(db, "orders", user.uid, "orders");
-      const orderRef = doc(ordersCollection); // auto id
-      await setDoc(orderRef, {
-        items: selectedItems,
-        total: totalAmount,
-        status: "pending",
-        createdAt: serverTimestamp(),
-      });
+      const orderRef = collection(db, "orders"); // root collection
+await setDoc(doc(orderRef), {
+    items: selectedItems,
+    total: totalAmount,
+    status: "Pending",
+    createdAt: serverTimestamp(),
+    userID: user.uid,  // important!
+});
 
       // delete only selected items from cart using batch
       const batch = writeBatch(db);

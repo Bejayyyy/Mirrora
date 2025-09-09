@@ -75,6 +75,20 @@ export default function ProfileScreen() {
             console.error('Sign out error', error);
         }
     };
+    // Inside ProfileScreen.js
+
+// At the top of ProfileScreen
+const handleNavigation = (screenName) => {
+  // Use getParent() to access StackNavigator from TabNavigator
+  const parentNav = navigation.getParent();
+  if (parentNav) {
+    parentNav.navigate(screenName);
+  } else {
+    console.warn("Parent navigator not found!");
+  }
+};
+
+    
 
     const MenuItem = ({ icon, title, onPress, isLast = false }) => (
         <TouchableOpacity style={[styles.menuItem, isLast && styles.lastMenuItem]} onPress={onPress}>
@@ -115,11 +129,29 @@ export default function ProfileScreen() {
 
                 {/* Menu Items Section */}
                 <View style={styles.menuSection}>
-                    <MenuItem icon="account-outline" title="Edit Profile" onPress={() => navigation.navigate('CompleteProfile')} />
-                    <MenuItem icon="archive-outline" title="My Order" onPress={() => navigation.navigate('MyOrderScreen')} />
-                    <MenuItem icon="map-marker-outline" title="Address" onPress={() => navigation.navigate('MyAddressScreen')} />
-                    <MenuItem icon="cog-outline" title="Setting" onPress={() => navigation.navigate('SettingsScreen')} isLast={true} />
-                </View>
+  <MenuItem
+    icon="account-outline"
+    title="Edit Profile"
+    onPress={() => handleNavigation('CompleteProfile')}
+  />
+  <MenuItem
+    icon="archive-outline"
+    title="My Order"
+    onPress={() => handleNavigation('MyOrderScreen')}
+  />
+  <MenuItem
+    icon="map-marker-outline"
+    title="Address"
+    onPress={() => handleNavigation('MyAddressScreen')}
+  />
+  <MenuItem
+    icon="cog-outline"
+    title="Setting"
+    onPress={() => handleNavigation('SettingScreen')}
+    isLast={true}
+  />
+</View>
+
 
                 {/* Logout Button */}
                 <TouchableOpacity style={styles.logoutButton} onPress={() => setShowLogoutModal(true)}>

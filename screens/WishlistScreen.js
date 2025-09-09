@@ -42,33 +42,37 @@ export default function WishlistScreen() {
   const [montserratLoaded] = useMontserrat({ Montserrat_400Regular, Montserrat_600SemiBold });
 
   useEffect(() => {
-    const user = auth.currentUser;
-    if (!user) {
+  const user = auth.currentUser;
+  if (!user) {
+    setLoading(false);
+    return;
+  }
+
+  // Correct path: match HomeScreen
+  const q = collection(db, "users", user.uid, "wishlist");
+
+  const unsub = onSnapshot(
+    q,
+    (snap) => {
+      setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setLoading(false);
-      return;
+    },
+    (err) => {
+      console.error("Wishlist onSnapshot error:", err);
+      setLoading(false);
     }
+  );
 
-    const q = collection(db, "wishlists", user.uid, "items");
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        setLoading(false);
-      },
-      (err) => {
-        console.error("Wishlist onSnapshot error:", err);
-        setLoading(false);
-      }
-    );
+  return () => unsub();
+}, []);
 
-    return () => unsub();
-  }, []);
 
   const removeFromWishlist = async (itemId) => {
     const user = auth.currentUser;
     if (!user) return;
     try {
-      await deleteDoc(doc(db, "wishlists", user.uid, "items", itemId));
+      await deleteDoc(doc(db, "users", user.uid, "wishlist", itemId));
+
       Toast.show({
         type: "info",
         text1: "Removed from Wishlist",

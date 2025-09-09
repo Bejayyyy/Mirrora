@@ -93,7 +93,7 @@ export default function CheckoutScreen() {
                             <Image 
                                 source={{ uri: item.imageUrl }} 
                                 style={styles.checkoutItemImage} 
-                                defaultSource={require('../assets/placeholder.png')}
+                                defaultSource={require('../assets/cute.jpeg')}
                             />
                             <View style={styles.checkoutItemDetails}>
                                 <Text style={styles.checkoutItemName}>{item.name}</Text>
@@ -280,4 +280,4 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
     },
-});
+});	
